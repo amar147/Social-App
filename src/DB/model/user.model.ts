@@ -18,6 +18,9 @@ const userSchema= new mongoose.Schema<IUser>({
     },
     email:{
         type:String,
+        required:true,   
+        lowercase:true, 
+        trim:true,       
         unique:true,
 
     },
@@ -50,23 +53,25 @@ const userSchema= new mongoose.Schema<IUser>({
         enum:Object.values(ProviderEnum),
         default: ProviderEnum.SYSTEM
     },
-    id:{
-        type: String,   
-        default: function(this: IUser):string{
-            return new mongoose.Types.ObjectId().toString();
-        }
-    },
     status: {
             type:Number,
             enum:AccStatusEnum,
             default: AccStatusEnum.ACTIVE
         },
+    changeCredentials:Date,
     changeStatusAt:Date,
 
 },{
     timestamps:true,
     toObject:{virtuals:true},
-    toJSON:{virtuals:true},
+    toJSON:{
+        virtuals:true,
+        transform:(_doc, ret: any) => {
+            delete ret.password;
+            delete ret.__v;
+            return ret;
+        },
+    },
     strict:true, //mfi4 7aga mn bra el schema
     strictQuery:true,
     autoIndex:true
@@ -94,8 +99,7 @@ userSchema.virtual('username')
     }
 
     })
-    userSchema.post('save', async function(doc) {
-})
+    // CHANGED: removed the empty post('save') hook
 
 export const UserModel = (mongoose.models.User as mongoose.Model<IUser>) || mongoose.model<IUser>('User', userSchema);
 export type HUser=HydratedDocument<IUser>;

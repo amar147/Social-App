@@ -17,3 +17,4 @@ Object.defineProperty(exports, "__esModule", { value: true });
 __exportStar(require("./error.interface"), exports);
 __exportStar(require("./validation.interface"), exports);
 __exportStar(require("./user.interface"), exports);
+__exportStar(require("./emailEvent.interface"), exports);

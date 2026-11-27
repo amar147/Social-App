@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.changePasswordSchema = exports.resetPasswordSchema = exports.forgetPasswordSchema = exports.confirmEmailSchema = exports.sendEmailOtpSchema = exports.loginSchema = exports.signupSchema = void 0;
+exports.logoutSchema = exports.changePasswordSchema = exports.resetPasswordSchema = exports.forgetPasswordSchema = exports.confirmEmailSchema = exports.sendEmailOtpSchema = exports.loginSchema = exports.signupSchema = void 0;
 const enum_1 = require("../../common/enum");
 const zod_1 = require("zod");
 const utils_1 = require("../../common/utils");
@@ -13,7 +13,7 @@ const signupSchema = (lang = enum_1.LanguageEnum.EN) => {
             username: fields.username,
             confirmPassword: fields.password,
             phone: fields.phone,
-            gender: fields.gender
+            gender: fields.gender,
         }).superRefine((0, utils_1.matchFields)("password", "confirmPassword", lang)),
     });
 };
@@ -79,3 +79,11 @@ const changePasswordSchema = (lang = enum_1.LanguageEnum.EN) => {
     });
 };
 exports.changePasswordSchema = changePasswordSchema;
+const logoutSchema = (lang = enum_1.LanguageEnum.EN) => {
+    return zod_1.z.object({
+        body: zod_1.z.object({
+            refresh_token: zod_1.z.string().optional(),
+        }).optional().default({}),
+    });
+};
+exports.logoutSchema = logoutSchema;

@@ -12,7 +12,7 @@ export const ResponseFormatter = (
         if (res.headersSent) return
         res.status(result?.status ?? 200).json({
         success: true,
-        message: result?.message ?? "Success",
+        message: result?.message ?? result?.data?.message ?? "Success",
         data: result?.data ?? result,
         meta:result?.meta
     });

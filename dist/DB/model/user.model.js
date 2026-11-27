@@ -17,6 +17,9 @@ const userSchema = new mongoose_1.default.Schema({
     },
     email: {
         type: String,
+        required: true,
+        lowercase: true,
+        trim: true,
         unique: true,
     },
     password: {
@@ -47,22 +50,24 @@ const userSchema = new mongoose_1.default.Schema({
         enum: Object.values(enum_1.ProviderEnum),
         default: enum_1.ProviderEnum.SYSTEM
     },
-    id: {
-        type: String,
-        default: function () {
-            return new mongoose_1.default.Types.ObjectId().toString();
-        }
-    },
     status: {
         type: Number,
         enum: enum_1.AccStatusEnum,
         default: enum_1.AccStatusEnum.ACTIVE
     },
+    changeCredentials: Date,
     changeStatusAt: Date,
 }, {
     timestamps: true,
     toObject: { virtuals: true },
-    toJSON: { virtuals: true },
+    toJSON: {
+        virtuals: true,
+        transform: (_doc, ret) => {
+            delete ret.password;
+            delete ret.__v;
+            return ret;
+        },
+    },
     strict: true,
     strictQuery: true,
     autoIndex: true
@@ -85,7 +90,5 @@ userSchema.pre('save', async function () {
     if (this.isModified("phone")) {
         this.phone = await (0, encryption_security_1.encryption)(this.phone);
     }
-});
-userSchema.post('save', async function (doc) {
 });
 exports.UserModel = mongoose_1.default.models.User || mongoose_1.default.model('User', userSchema);

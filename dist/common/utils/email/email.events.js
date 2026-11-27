@@ -4,10 +4,15 @@ exports.emailEvent = void 0;
 const node_events_1 = require("node:events");
 const send_email_1 = require("./send.email");
 exports.emailEvent = new node_events_1.EventEmitter();
-exports.emailEvent.on('sendEmail', async ({ recipients, subject, html }) => {
-    await (0, send_email_1.sendEmail)({
-        ...recipients,
-        subject,
-        html,
-    });
+exports.emailEvent.on("sendEmail", async ({ recipients, subject, html }) => {
+    try {
+        await (0, send_email_1.sendEmail)({
+            ...recipients,
+            subject,
+            html,
+        });
+    }
+    catch (error) {
+        console.error("Failed to send email:", error);
+    }
 });

@@ -1,157 +1,181 @@
 import jwt from "jsonwebtoken";
+import { randomUUID } from "node:crypto";
 import {
-    ACCESS_TOKEN_ADMIN_SECRET,
-    ACCESS_TOKEN_USER_SECRET,
-    REFRESH_TOKEN_ADMIN_SECRET,
-    REFRESH_TOKEN_USER_SECRET,
-    ACCESS_TOKEN_EXPIRES_IN,
-    REFRESH_TOKEN_EXPIRES_IN
+  ACCESS_TOKEN_ADMIN_SECRET,
+  ACCESS_TOKEN_USER_SECRET,
+  REFRESH_TOKEN_ADMIN_SECRET,
+  REFRESH_TOKEN_USER_SECRET,
+  ACCESS_TOKEN_EXPIRES_IN,
+  REFRESH_TOKEN_EXPIRES_IN,
 } from "../../config";
 import { RoleEnum, TokenTypeEnum } from "../enum";
-import { BadRequestException } from "../exceptions";
+import { BadRequestException, UnauthorizedException } from "../exceptions";
 import { UserRepository } from "../repository";
 import { HUser } from "../../DB/model";
+import { cacheService } from "../services";
 
 export class TokenSecurity {
-private userRepository: UserRepository;
-    constructor( ) {
-this.userRepository = new UserRepository();
+  private userRepository: UserRepository;
+  constructor() {
+    this.userRepository = new UserRepository();
+  }
+
+  createToken = ({
+    payload,
+    secret = ACCESS_TOKEN_USER_SECRET,
+    options = {},
+  }: {
+    payload: object;
+    secret?: string;
+    options?: jwt.SignOptions;
+  }): string => {
+    return jwt.sign(payload, secret, options);
+  };
+
+  verifyToken = ({ token, secret }: { token: string; secret: string }) => {
+    return jwt.verify(token, secret);
+  };
+
+  getSecretKey = ({
+    role = RoleEnum.USER,
+    tokenType = TokenTypeEnum.ACCESS_TOKEN,
+  }: {
+    role?: string;
+    tokenType?: string;
+  } = {}) => {
+    const secrets: Record<string, Record<string, string>> = {
+      [RoleEnum.USER]: {
+        [TokenTypeEnum.ACCESS_TOKEN]: ACCESS_TOKEN_USER_SECRET,
+        [TokenTypeEnum.REFRESH_TOKEN]: REFRESH_TOKEN_USER_SECRET,
+      },
+      [RoleEnum.ADMIN]: {
+        [TokenTypeEnum.ACCESS_TOKEN]: ACCESS_TOKEN_ADMIN_SECRET,
+        [TokenTypeEnum.REFRESH_TOKEN]: REFRESH_TOKEN_ADMIN_SECRET,
+      },
+    };
+
+    return secrets[role]?.[tokenType];
+  };
+
+  decodeToken = async ({
+    authorization = "",
+    tokenType = TokenTypeEnum.ACCESS_TOKEN,
+  }: {
+    authorization?: string;
+    tokenType?: TokenTypeEnum;
+  } = {}) => {
+    if (!authorization) {
+      throw new BadRequestException("authorization header is missing");
     }
 
-    createToken = ({
-        payload,
-        secret = ACCESS_TOKEN_USER_SECRET,
-        options = {}
-    }: {
-        payload: object;
-        secret?: string;
-        options?: jwt.SignOptions;
-    }): string => {
-        return jwt.sign(payload, secret, options);
-    };
+    const token = authorization.startsWith("Bearer ")
+      ? authorization.split(" ")[1]
+      : authorization;
 
-    verifyToken = ({
-        token,
-        secret
-    }: {
-        token: string;
-        secret: string;
-    }) => {
-        return jwt.verify(token, secret);
-    };
+    if (!token) {
+      throw new BadRequestException("Token is missing");
+    }
 
-    getSecretKey = ({
-        role = RoleEnum.USER,
-        tokenType = TokenTypeEnum.ACCESS_TOKEN
-    }: {
-        role?: string;
-        tokenType?: string;
-    } = {}) => {
-        const secrets: Record<string, Record<string, string>> = {
-            [RoleEnum.USER]: {
-                [TokenTypeEnum.ACCESS_TOKEN]: ACCESS_TOKEN_USER_SECRET,
-                [TokenTypeEnum.REFRESH_TOKEN]: REFRESH_TOKEN_USER_SECRET,
-            },
-            [RoleEnum.ADMIN]: {
-                [TokenTypeEnum.ACCESS_TOKEN]: ACCESS_TOKEN_ADMIN_SECRET,
-                [TokenTypeEnum.REFRESH_TOKEN]: REFRESH_TOKEN_ADMIN_SECRET,
-            },
-        };
+    const decoded = jwt.decode(token, { json: true });
+    if (
+      !decoded?.aud?.length ||
+      !decoded?.sub ||
+      !decoded?.exp ||
+      !decoded?.iat
+    ) {
+      throw new BadRequestException(`Invalid ${tokenType} token`);
+    }
 
-        return secrets[role]?.[tokenType];
-    };
+    const role = (
+      Array.isArray(decoded.aud) ? decoded.aud[0] : decoded.aud
+    ) as RoleEnum;
+    const secret = this.getSecretKey({ role, tokenType });
 
-    decodeToken = async ({
-        authorization = '',
-        tokenType = TokenTypeEnum.ACCESS_TOKEN,
-    }: {
-        authorization?: string;
-        tokenType?: TokenTypeEnum;
-    } = {}) => {
-        if (!authorization) {
-            throw new BadRequestException('authorization header is missing');
-        }
+    if (!secret) {
+      throw new BadRequestException("Invalid signature configuration");
+    }
 
-        const token = authorization.startsWith('Bearer ')
-            ? authorization.split(' ')[1]
-            : authorization;
+    let payload: jwt.JwtPayload;
+    try {
+      payload = this.verifyToken({ token, secret }) as jwt.JwtPayload;
+    } catch (error: any) {
+      throw new BadRequestException(
+        error.message || "Token verification failed",
+      );
+    }
 
-        if (!token) {
-            throw new BadRequestException('Token is missing');
-        }
+    if (payload.jti) {
+      const isBlacklisted = await cacheService.get(`blacklist:${payload.jti}`);
+      if (isBlacklisted) {
+        throw new UnauthorizedException("Token is blacklisted");
+      }
+    }
 
-        const decoded = jwt.decode(token, { json: true });
-        if (!decoded?.aud?.length || !decoded?.sub || !decoded?.exp || !decoded?.iat) {
-            throw new BadRequestException(`Invalid ${tokenType} token`);
-        }
+    const user = await this.userRepository.findById(payload.sub as string);
 
-        const role = (Array.isArray(decoded.aud) ? decoded.aud[0] : decoded.aud) as RoleEnum;
-        const secret = this.getSecretKey({ role, tokenType });
+    if (!user) {
+      throw new BadRequestException("User not found ");
+    }
 
-        if (!secret) {
-            throw new BadRequestException('Invalid signature configuration');
-        }
+    if (user.changeCredentials) {
+      const credentialChangedAt = Math.floor(
+        user.changeCredentials.getTime() / 1000,
+      );
+      if (payload.iat && payload.iat < credentialChangedAt) {
+        throw new UnauthorizedException(
+          "Token expired due to credential change",
+        );
+      }
+    }
 
-        let payload: jwt.JwtPayload;
-        try {
-            payload = this.verifyToken({ token, secret }) as jwt.JwtPayload;
-        } catch (error: any) {
-            throw new BadRequestException(error.message || 'Token verification failed');
-        }
+    return { user, payload };
+  };
 
-        // التحقق من وجود المستخدم في قاعدة البيانات
-        const user = await this.userRepository.findById(payload.sub as string);
+  createLoginCredentials = ({
+    user,
+    options = {},
+  }: {
+    user: HUser;
+    options?: jwt.SignOptions;
+  }) => {
+    const accessSignature = this.getSecretKey({
+      role: user.role as RoleEnum,
+      tokenType: TokenTypeEnum.ACCESS_TOKEN,
+    });
 
-        if (!user) {
-            throw new BadRequestException('User not found ');
-        }
+    const refreshSignature = this.getSecretKey({
+      role: user.role as RoleEnum,
+      tokenType: TokenTypeEnum.REFRESH_TOKEN,
+    });
 
-        return { user, payload };
-    };
+    if (!accessSignature || !refreshSignature) {
+      throw new BadRequestException("Invalid secret key configuration");
+    }
 
-    createLoginCredentials = ({
-        user,
-        options = {}
-    }: {
-        user: HUser;
-        options?: jwt.SignOptions;
-    }) => {
-        const accessSignature = this.getSecretKey({
-            role: user.role as RoleEnum,
-            tokenType: TokenTypeEnum.ACCESS_TOKEN
-        });
+    const access_token = this.createToken({
+      payload: { sub: user._id },
+      secret: accessSignature,
+      options: {
+        ...options,
+        jwtid: randomUUID(),
+        audience: [user.role],
+        expiresIn: ACCESS_TOKEN_EXPIRES_IN,
+      },
+    });
 
-        const refreshSignature = this.getSecretKey({
-            role: user.role as RoleEnum,
-            tokenType: TokenTypeEnum.REFRESH_TOKEN
-        });
+    const refresh_token = this.createToken({
+      payload: { sub: user._id },
+      secret: refreshSignature,
+      options: {
+        ...options,
+        jwtid: randomUUID(),
+        audience: [user.role],
+        expiresIn: REFRESH_TOKEN_EXPIRES_IN,
+      },
+    });
 
-        if (!accessSignature || !refreshSignature) {
-            throw new BadRequestException("Invalid secret key configuration");
-        }
-
-        const access_token = this.createToken({
-            payload: { sub: user._id },
-            secret: accessSignature,
-            options: {
-                ...options,
-                audience: [user.role],
-                expiresIn: ACCESS_TOKEN_EXPIRES_IN
-            }
-        });
-
-        const refresh_token = this.createToken({
-            payload: { sub: user._id },
-            secret: refreshSignature,
-            options: {
-                ...options,
-                audience: [user.role],
-                expiresIn: REFRESH_TOKEN_EXPIRES_IN
-            }
-        });
-
-        return { access_token, refresh_token };
-    };
+    return { access_token, refresh_token };
+  };
 }
 
 export const tokenSecurity = new TokenSecurity();

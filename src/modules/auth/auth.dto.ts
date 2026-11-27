@@ -4,7 +4,7 @@ import { changePasswordSchema,
     forgetPasswordSchema, 
     loginSchema, 
     resetPasswordSchema, 
-    sendEmailOtpSchema, 
+    sendEmailOtpSchema,
     signupSchema } from './auth.validation';
 
 

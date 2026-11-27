@@ -18,9 +18,12 @@ export const Validation =(schema:SchemaType)=>{
             params: req.params
         })
         if (!validationResult.success) {
-            throw new BadRequestException("Validation Error" , {cause:validationResult.error.issues })
+            // CHANGED: next(...) instead of throw
+            return next(new BadRequestException("Validation Error" , {cause:validationResult.error.issues }))
         }
-    req.validate= validationResult.data
+        const data = validationResult.data as { body?: unknown };
+        req.validate = validationResult.data
+        req.body = data.body ?? req.body
     next()
     }
 

@@ -11,7 +11,7 @@ export const signupSchema = (lang: LanguageEnum = LanguageEnum.EN) => {
         username: fields.username,
         confirmPassword: fields.password,
         phone: fields.phone,
-        gender: fields.gender
+        gender: fields.gender,
         }).superRefine(matchFields("password", "confirmPassword", lang)),
 
     })
@@ -73,5 +73,15 @@ export const changePasswordSchema = (lang: LanguageEnum = LanguageEnum.EN) => {
         newPassword: fields.newPassword,
         confirmPassword: fields.confirmPassword,
         }).superRefine(matchFields("newPassword", "confirmPassword", lang)),
+    })
+}
+
+
+
+export const logoutSchema = (lang: LanguageEnum = LanguageEnum.EN) => {
+    return z.object({
+        body: z.object({
+        refresh_token: z.string().optional(),
+        }).optional().default({}),
     })
 }

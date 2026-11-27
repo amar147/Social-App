@@ -13,9 +13,11 @@ const Validation = (schema) => {
             params: req.params
         });
         if (!validationResult.success) {
-            throw new exceptions_1.BadRequestException("Validation Error", { cause: validationResult.error.issues });
+            return next(new exceptions_1.BadRequestException("Validation Error", { cause: validationResult.error.issues }));
         }
+        const data = validationResult.data;
         req.validate = validationResult.data;
+        req.body = data.body ?? req.body;
         next();
     };
 };
