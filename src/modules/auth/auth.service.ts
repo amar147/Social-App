@@ -1,10 +1,10 @@
-import { ChangePasswordDto, ConfirmEmailDto, ForgetPasswordDto, LoginDto, ResetPasswordDto, SendEmailOtpDto, SignupDto } from "./auth.dto"
+import { ConfirmEmailDto, ForgetPasswordDto, LoginDto, ResetPasswordDto, SendEmailOtpDto, SignupDto } from "./auth.dto"
 import { BadRequestException, ConflictException, NotFoundException } from "../../common/exceptions"
 import { UserRepository } from "../../common/repository"
 import { ProviderEnum, AccStatusEnum, TokenTypeEnum } from "../../common/enum"; // CHANGED: added AccStatusEnum + TokenTypeEnum
-import { compare, hash, TokenSecurity } from "../../common/security";
+import { compare, TokenSecurity } from "../../common/security";
 import { cacheService, CacheService } from "../../common/services";
-import { emailEvent, sendEmail, verifyEmailTemplate } from "../../common/utils/email";
+import { emailEvent, verifyEmailTemplate } from "../../common/utils/email";
 import { JwtPayload } from "jsonwebtoken";
 import { HUser } from "../../DB/model";
 import { randomInt } from "crypto"; // NEW

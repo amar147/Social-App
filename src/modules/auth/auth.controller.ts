@@ -107,8 +107,6 @@ router.post('/send-otp',Validation(sendEmailOtpSchema) ,ResponseFormatter(
     }
 ))//done
 
-
-
 router.post(
   "/refresh-token",
   authentication(TokenTypeEnum.REFRESH_TOKEN),
@@ -122,7 +120,6 @@ router.post(
     }
   )
 );//done
-
 
 router.post(
   "/logout",

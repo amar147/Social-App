@@ -33,6 +33,6 @@ export const REFRESH_TOKEN_EXPIRES_IN : number = Number(process.env.REFRESH_TOKE
 // server upload files
 export const R2_BUCKET_NAME : string = process.env.R2_BUCKET_NAME || "" as string;
 export const R2_ACCESS_KEY : string = process.env.R2_ACCESS_KEY || "" as string;
-export const SECRECT_ACCESS_KEY : string = process.env.SECRECT_ACCESS_KEY || "" as string;
+export const R2_SECRECT_ACCESS_KEY : string = process.env.R2_SECRECT_ACCESS_KEY || "" as string;
 export const R2_ENDPOINT : string = process.env.R2_ENDPOINT || "" as string;
 

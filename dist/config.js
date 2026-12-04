@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.R2_ENDPOINT = exports.SECRECT_ACCESS_KEY = exports.R2_ACCESS_KEY = exports.R2_BUCKET_NAME = exports.REFRESH_TOKEN_EXPIRES_IN = exports.ACCESS_TOKEN_EXPIRES_IN = exports.REFRESH_TOKEN_ADMIN_SECRET = exports.REFRESH_TOKEN_USER_SECRET = exports.ACCESS_TOKEN_ADMIN_SECRET = exports.ACCESS_TOKEN_USER_SECRET = exports.APP_EMAIL = exports.APP_PASSWORD = exports.APP_NAME = exports.IV_LENGTH = exports.ENC_KEY = exports.REDIS_URI = exports.DB_URI = exports.PORT = exports.NODE_ENV = void 0;
+exports.R2_ENDPOINT = exports.R2_SECRECT_ACCESS_KEY = exports.R2_ACCESS_KEY = exports.R2_BUCKET_NAME = exports.REFRESH_TOKEN_EXPIRES_IN = exports.ACCESS_TOKEN_EXPIRES_IN = exports.REFRESH_TOKEN_ADMIN_SECRET = exports.REFRESH_TOKEN_USER_SECRET = exports.ACCESS_TOKEN_ADMIN_SECRET = exports.ACCESS_TOKEN_USER_SECRET = exports.APP_EMAIL = exports.APP_PASSWORD = exports.APP_NAME = exports.IV_LENGTH = exports.ENC_KEY = exports.REDIS_URI = exports.DB_URI = exports.PORT = exports.NODE_ENV = void 0;
 const dotenv_1 = require("dotenv");
 const path_1 = require("path");
 exports.NODE_ENV = process.env.NODE_ENV || "dev";
@@ -21,5 +21,5 @@ exports.ACCESS_TOKEN_EXPIRES_IN = Number(process.env.ACCESS_TOKEN_EXPIRES_IN) ||
 exports.REFRESH_TOKEN_EXPIRES_IN = Number(process.env.REFRESH_TOKEN_EXPIRES_IN) || 86400 * 365;
 exports.R2_BUCKET_NAME = process.env.R2_BUCKET_NAME || "";
 exports.R2_ACCESS_KEY = process.env.R2_ACCESS_KEY || "";
-exports.SECRECT_ACCESS_KEY = process.env.SECRECT_ACCESS_KEY || "";
+exports.R2_SECRECT_ACCESS_KEY = process.env.R2_SECRECT_ACCESS_KEY || "";
 exports.R2_ENDPOINT = process.env.R2_ENDPOINT || "";
