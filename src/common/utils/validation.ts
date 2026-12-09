@@ -1,5 +1,5 @@
 import { z, RefinementCtx } from "zod";
-import { GenderEnum, RoleEnum } from "../enum";
+import { GenderEnum, PostPrivacyEnum, RoleEnum } from "../enum";
 import { LanguageEnum } from "../enum/security.enum";
 import mongoose from "mongoose";
 
@@ -82,6 +82,10 @@ export const generalValidationFields = (lang: LanguageEnum = LanguageEnum.EN) =>
         message: isAr
             ? "رقم الهاتف غير صحيح (يجب أن يكون رقم مصري صالح)"
             : "Invalid Egyptian phone number",
+        }),
+
+        postPrivacy: z.nativeEnum(PostPrivacyEnum, {
+            message: isAr ? "خصوصية البوست غير صالحة" : "Invalid post privacy",
         }),
 
     confirmPassword: z

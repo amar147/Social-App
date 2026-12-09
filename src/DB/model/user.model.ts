@@ -26,6 +26,7 @@ const userSchema= new mongoose.Schema<IUser>({
     },
     password:{
         type:String,  
+
         required:function(this: IUser):boolean{
             return this.provider === ProviderEnum.SYSTEM;
         }

@@ -79,6 +79,9 @@ const generalValidationFields = (lang = security_enum_1.LanguageEnum.EN) => {
                 ? "رقم الهاتف غير صحيح (يجب أن يكون رقم مصري صالح)"
                 : "Invalid Egyptian phone number",
         }),
+        postPrivacy: zod_1.z.nativeEnum(enum_1.PostPrivacyEnum, {
+            message: isAr ? "خصوصية البوست غير صالحة" : "Invalid post privacy",
+        }),
         confirmPassword: zod_1.z
             .string()
             .min(8, {

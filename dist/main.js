@@ -11,7 +11,9 @@ const config_1 = require("./config");
 const services_1 = require("./common/services");
 const stream_1 = require("stream");
 const util_1 = require("util");
+const graphql_1 = require("./modules/graphql");
 const s3WriteRes = (0, util_1.promisify)(stream_1.pipeline);
+const express_2 = require("graphql-http/lib/use/express");
 const app = (0, express_1.default)();
 app.use(express_1.default.json());
 app.get(`/uploads/*path`, async (req, res) => {
@@ -29,4 +31,6 @@ app.all('/', async (req, res) => {
 });
 app.use('/auth', modules_1.authController);
 app.use('/user', modules_1.userController);
+app.use('/post', modules_1.postController);
+app.all('/graphql', (0, express_2.createHandler)({ schema: graphql_1.schema }));
 app.use(middleware_1.globalErrorHandle);
