@@ -35,6 +35,6 @@ app.all('/',async (req: express.Request, res: express.Response):Promise<express.
 app.use('/auth',authController) 
 app.use('/user',userController)
 app.use('/post',postController)
-
+    
 app.all('/graphql', createHandler({schema})) 
 app.use(globalErrorHandle) // last middleware to handle errors

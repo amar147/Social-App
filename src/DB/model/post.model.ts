@@ -1,6 +1,6 @@
 import mongoose, { HydratedDocument } from 'mongoose';
 import { IPost } from '../../common/interface';
-import { PostPrivacyEnum } from '../../common/enum';
+import { PostPrivacyEnum, ReactionEnum } from '../../common/enum';
 
 
 const postSchema = new mongoose.Schema<IPost>({
@@ -11,10 +11,24 @@ const postSchema = new mongoose.Schema<IPost>({
         }
     },
 
-    createdBy:{
-        type:mongoose.Schema.Types.ObjectId,
-        ref:'User',
-        required:true,
+    attachments:[String],
+
+    mentions:[
+        {
+            type:mongoose.Types.ObjectId,
+            ref:'User'
+        }
+    ],
+
+    folderId:{
+        type:Number,
+        required:true
+    }, // R2 cloud folder id
+    
+    postPrivacy:{
+        type:Number,
+        enum:Object.values(PostPrivacyEnum).filter(v => typeof v === 'number'),
+        default:PostPrivacyEnum.PUBLIC
     },
 
     allowShare:{
@@ -22,25 +36,30 @@ const postSchema = new mongoose.Schema<IPost>({
         default:true
     },
 
-    attachments:[String],
-    
-    folderId:String, // R2 cloud folder id
+    deletedAt:Date,
 
+    restoredAt:Date,
 
-    tags:[{
+    createdBy:{
         type:mongoose.Schema.Types.ObjectId,
         ref:'User',
-    }],
-
-    postPrivacy:{
-        type:Number,
-        enum:Object.values(PostPrivacyEnum).filter(v => typeof v === 'number'),
-        default:PostPrivacyEnum.PUBLIC
+        required:true,
     },
 
-    deletedAt:Date,
-    
-    restoredAt:Date,
+    sharedBy:[
+        {
+        type:mongoose.Schema.Types.ObjectId,
+        ref:'User',
+        required:true,
+    },
+    ],
+
+    reaction:[{
+        type:Number,
+        enum:ReactionEnum,
+        default:ReactionEnum.LIKE
+
+    }]
 },{
     timestamps:true,
     strict:true,

@@ -9,6 +9,10 @@ class DatabaseRepository {
     async create(data) {
         return await this.model.create(data);
     }
+    async createOne({ data, options, }) {
+        const docs = (await this.model.create([data], options));
+        return docs[0];
+    }
     async insertMany(data) {
         return (await this.model.insertMany(data));
     }

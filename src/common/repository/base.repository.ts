@@ -1,5 +1,6 @@
 import {
   AnyKeys,
+  CreateOptions,
   QueryFilter,
   HydratedDocument,
   Model,
@@ -19,6 +20,17 @@ export abstract class DatabaseRepository<TRowDocType> {
   async create(data: AnyKeys<TRowDocType>): Promise<HydratedDocument<TRowDocType>> {
     return await this.model.create(data);
   }
+
+async createOne({
+  data,
+  options,
+}: {
+  data: AnyKeys<TRowDocType>;
+  options?: CreateOptions;
+}): Promise<HydratedDocument<TRowDocType>> {
+  const docs = (await this.model.create([data] as any, options)) as unknown as HydratedDocument<TRowDocType>[];
+  return docs[0]!;
+}
 
   async insertMany(data: AnyKeys<TRowDocType>[]): Promise<HydratedDocument<TRowDocType>[]> {
     return (await this.model.insertMany(data)) as HydratedDocument<TRowDocType>[];
@@ -100,7 +112,7 @@ export abstract class DatabaseRepository<TRowDocType> {
     return await this.model.findOneAndDelete(filter, options);
   }
 
-async deleteOne(
+  async deleteOne(
     filter: QueryFilter<TRowDocType>,
     options?: MongooseBaseQueryOptions<TRowDocType>
   ) {

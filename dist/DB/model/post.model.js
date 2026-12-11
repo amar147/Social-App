@@ -13,28 +13,45 @@ const postSchema = new mongoose_1.default.Schema({
             return !this.attachments || this.attachments.length === 0;
         }
     },
-    createdBy: {
-        type: mongoose_1.default.Schema.Types.ObjectId,
-        ref: 'User',
-        required: true,
-    },
-    allowShare: {
-        type: Boolean,
-        default: true
-    },
     attachments: [String],
-    folderId: String,
-    tags: [{
-            type: mongoose_1.default.Schema.Types.ObjectId,
-            ref: 'User',
-        }],
+    mentions: [
+        {
+            type: mongoose_1.default.Types.ObjectId,
+            ref: 'User'
+        }
+    ],
+    folderId: {
+        type: Number,
+        required: true
+    },
     postPrivacy: {
         type: Number,
         enum: Object.values(enum_1.PostPrivacyEnum).filter(v => typeof v === 'number'),
         default: enum_1.PostPrivacyEnum.PUBLIC
     },
+    allowShare: {
+        type: Boolean,
+        default: true
+    },
     deletedAt: Date,
     restoredAt: Date,
+    createdBy: {
+        type: mongoose_1.default.Schema.Types.ObjectId,
+        ref: 'User',
+        required: true,
+    },
+    sharedBy: [
+        {
+            type: mongoose_1.default.Schema.Types.ObjectId,
+            ref: 'User',
+            required: true,
+        },
+    ],
+    reaction: [{
+            type: Number,
+            enum: enum_1.ReactionEnum,
+            default: enum_1.ReactionEnum.LIKE
+        }]
 }, {
     timestamps: true,
     strict: true,

@@ -3,3 +3,9 @@ export enum PostPrivacyEnum {
     ONLY_ME ,
     FRIENDS     
 }
+export enum ReactionEnum{
+    LIKE,
+    HAPPY,
+    SAD,
+    LOVE
+}

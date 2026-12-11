@@ -15,7 +15,7 @@ export const fileValidation = {
 const UPLOADS_ROOT = resolve(process.cwd(), "uploads");
 
 interface LocalUploadOptions {
-  fileSize?: number; // بالميجابايت
+  fileSize?: number; // mega
 }
 
 interface ProcessFileOptions {

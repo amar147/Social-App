@@ -84,7 +84,7 @@ export const generalValidationFields = (lang: LanguageEnum = LanguageEnum.EN) =>
             : "Invalid Egyptian phone number",
         }),
 
-        postPrivacy: z.nativeEnum(PostPrivacyEnum, {
+        postPrivacy: z.enum(PostPrivacyEnum, {
             message: isAr ? "خصوصية البوست غير صالحة" : "Invalid post privacy",
         }),
 

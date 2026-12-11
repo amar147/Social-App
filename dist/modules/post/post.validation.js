@@ -8,12 +8,23 @@ const createPostSchema = (lang = enum_1.LanguageEnum.EN) => {
     const fields = (0, utils_1.generalValidationFields)(lang);
     return zod_1.z.object({
         body: zod_1.z.strictObject({
-            content: zod_1.z.string().min(2).max(200).optional(),
-            allowShare: zod_1.z.boolean().default(true).optional(),
-            tags: zod_1.z.array(fields.id).max(10).optional(),
-            postPrivacy: (fields.postPrivacy).default(enum_1.PostPrivacyEnum.PUBLIC)
+            content: zod_1.z.string().min(5).max(50000).optional(),
+            mentions: zod_1.z.array(fields.id).min(1).max(5).optional(),
+            allowShare: zod_1.z.coerce.number().int().default(1),
+            postPrivacy: zod_1.z.enum(enum_1.PostPrivacyEnum).default(enum_1.PostPrivacyEnum.PUBLIC),
         }),
-        files: zod_1.z.array(fields.file).max(10).optional()
+        files: zod_1.z.array(fields.file).max(10).optional(),
+    }).superRefine((data, ctx) => {
+        if (!data.body.content?.length && !data.files?.length) {
+            ctx.addIssue({
+                code: 'custom',
+                path: ['content'],
+                message: 'Content Is Required'
+            });
+            if (data.body.mentions?.length) {
+                data.body.mentions = [...new Set(data.body.mentions)];
+            }
+        }
     });
 };
 exports.createPostSchema = createPostSchema;

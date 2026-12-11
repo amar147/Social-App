@@ -14,6 +14,8 @@ export const Validation = (schema: SchemaType) => {
       body: req.body,
       query: req.query,
       params: req.params,
+      files:req.files,
+      file:req.file
     });
     if (!validationResult.success) {
       // CHANGED: next(...) instead of throw

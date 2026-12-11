@@ -17,3 +17,4 @@ Object.defineProperty(exports, "__esModule", { value: true });
 __exportStar(require("./base.repository"), exports);
 __exportStar(require("./user.repository"), exports);
 __exportStar(require("./friendRequest.reposetory"), exports);
+__exportStar(require("./post.reposetory"), exports);
