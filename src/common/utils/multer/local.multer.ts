@@ -31,7 +31,7 @@ interface ProcessArrayOptions {
 }
 
 export const localFileUpload = ({
-  fileSize = 5,
+  fileSize = 5
 }: LocalUploadOptions = {}): Multer => {
   const storage = multer.memoryStorage();
   return multer({

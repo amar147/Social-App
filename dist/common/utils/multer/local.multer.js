@@ -15,7 +15,7 @@ exports.fileValidation = {
     files: ["application/json", "application/pdf"],
 };
 const UPLOADS_ROOT = (0, node_path_1.resolve)(process.cwd(), "uploads");
-const localFileUpload = ({ fileSize = 5, } = {}) => {
+const localFileUpload = ({ fileSize = 5 } = {}) => {
     const storage = multer_1.default.memoryStorage();
     return (0, multer_1.default)({
         storage,

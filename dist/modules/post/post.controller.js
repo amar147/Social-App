@@ -39,8 +39,16 @@ const post_service_1 = require("./post.service");
 const multer_1 = require("../../common/utils/multer");
 const validators = __importStar(require("./post.validation"));
 const router = (0, express_1.Router)({ caseSensitive: true, strict: true });
-router.post('/create-post', (0, middleware_1.authentication)(), (0, multer_1.localFileUpload)({ fileSize: 5 }).array("attachments", 10), (0, middleware_1.Validation)(validators.createPostSchema), (0, middleware_1.ResponseFormatter)(async (req, res, next) => {
+router.post("/create-post", (0, middleware_1.authentication)(), (0, multer_1.localFileUpload)({ fileSize: 5 }).array("attachments", 10), (0, middleware_1.Validation)(validators.createPostSchema), (0, middleware_1.ResponseFormatter)(async (req, res, next) => {
     const data = await post_service_1.postService.createPost(req.user, req.body, req.files);
-    return res.status(201).json({ message: 'post created successfully', data });
+    return data;
+}));
+router.patch("/update-post/:postId", (0, middleware_1.authentication)(), (0, multer_1.localFileUpload)({ fileSize: 5 }).array("attachments", 10), (0, middleware_1.Validation)(validators.updatePostSchema), (0, middleware_1.ResponseFormatter)(async (req, res, next) => {
+    const data = await post_service_1.postService.updatePost(req.user, req.params.postId, req.body, req.files);
+    return data;
+}));
+router.get("/list-posts", (0, middleware_1.authentication)(), (0, middleware_1.Validation)(validators.listPostsSchema), (0, middleware_1.ResponseFormatter)(async (req, res, next) => {
+    const data = await post_service_1.postService.listPosts(req.user, req.query);
+    return data;
 }));
 exports.default = router;
